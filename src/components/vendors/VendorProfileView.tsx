@@ -5,6 +5,7 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import { Vendor, VendorStatus } from '@/types';
 import DeviceInfoCard from '@/components/common/DeviceInfoCard';
+import { extractExplicitVendorFee, getFallbackTierFee, getVendorTierLabel } from '@/lib/vendorTiers';
 import {
   ArrowLeft,
   Copy,
@@ -25,21 +26,7 @@ import {
 } from 'lucide-react';
 
 function getVendorTicketAmount(vendor: Vendor): number {
-  const anyV = vendor as any;
-  const explicit = anyV.pricePaid ?? anyV.amountPaid ?? anyV.amount ?? anyV.fee ?? anyV.standPrice ?? anyV.standFee;
-  if (explicit !== undefined && explicit !== null && explicit !== '') {
-    const parsed = typeof explicit === 'number' ? explicit : parseFloat(String(explicit).replace(/[^0-9.-]/g, ''));
-    if (!isNaN(parsed) && parsed > 0) return parsed;
-  }
-
-  const tier = (vendor.paymentTier || 'standard').toLowerCase();
-  const tierPricing: Record<string, number> = {
-    standard: 1250,
-    premium: 1850,
-    catwalk: 2500,
-    executive: 3500
-  };
-  return tierPricing[tier] || 1250;
+  return extractExplicitVendorFee(vendor) ?? getFallbackTierFee(vendor.paymentTier);
 }
 
 export default function VendorProfileView({
@@ -380,7 +367,7 @@ export default function VendorProfileView({
                 <p className="text-xs font-medium text-[#A3AED0] mt-0.5">Ticket Fee</p>
               </div>
               <div className="border-l border-[#E0E5F2]">
-                <p className="text-xl font-bold text-[#2B3674] capitalize">{vendor.paymentTier || 'standard'}</p>
+                <p className="text-lg font-bold text-[#2B3674] leading-tight">{getVendorTierLabel(vendor.paymentTier)}</p>
                 <p className="text-xs font-medium text-[#A3AED0] mt-0.5">Stand Tier</p>
               </div>
               <div className="border-l border-[#E0E5F2]">
@@ -487,7 +474,7 @@ export default function VendorProfileView({
           <div className="mt-4 pt-3.5 border-t border-[#E0E5F2] flex items-center justify-between text-xs">
             <span className="text-[#A3AED0] font-medium">Stand Tier & Fee:</span>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#1B254B] capitalize">{vendor.paymentTier || 'standard'}</span>
+              <span className="font-bold text-[#1B254B]">{getVendorTierLabel(vendor.paymentTier)}</span>
               <span className="font-extrabold text-[#10B981] bg-[#10B981]/15 border border-[#10B981]/30 px-2.5 py-0.5 rounded-lg flex items-center gap-0.5">
                 <PoundSterling className="w-3 h-3" />
                 <span>{ticketAmount.toLocaleString('en-GB')}</span>

@@ -1,4 +1,5 @@
 import { AdminUser, Attendee, KpiStats, Vendor, VendorStatus } from '@/types';
+import { extractExplicitVendorFee, getFallbackTierFee } from '@/lib/vendorTiers';
 
 const rawApiBase = process.env.NEXT_PUBLIC_API_URL || 'https://brain.acwsevents.com/api/v1';
 const cleanBase = rawApiBase.replace(/\/+$/, '');
@@ -217,15 +218,10 @@ export class ApiService {
       }, 0);
 
       const vendorRevenue = vendors.reduce((acc: number, v: any) => {
-        const explicit = v.pricePaid ?? v.amountPaid ?? v.amount ?? v.fee;
-        if (explicit !== undefined && explicit !== null && explicit !== '') {
-          const p = typeof explicit === 'number' ? explicit : parseFloat(String(explicit).replace(/[^0-9.-]/g, ''));
-          if (!isNaN(p) && p > 0) return acc + p;
-        }
+        const explicit = extractExplicitVendorFee(v);
+        if (explicit !== null) return acc + explicit;
         if (v.status === 'approved' || v.paymentStatus === 'paid') {
-          const tier = (v.paymentTier || 'standard').toLowerCase();
-          const tierMap: Record<string, number> = { standard: 1250, premium: 1850, catwalk: 2500, executive: 3500 };
-          return acc + (tierMap[tier] || 1250);
+          return acc + getFallbackTierFee(v.paymentTier);
         }
         return acc;
       }, 0);

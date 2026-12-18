@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { Vendor } from '@/types';
+import { extractExplicitVendorFee, getFallbackTierFee } from '@/lib/vendorTiers';
 import { Store, CheckCircle2, Clock, PoundSterling, ArrowUpRight } from 'lucide-react';
 
 export interface VendorStatCardsProps {
@@ -11,24 +12,14 @@ export interface VendorStatCardsProps {
 }
 
 export function calculateVendorPayment(vendor: Vendor): number {
-  const anyV = vendor as any;
-  const explicit = anyV.pricePaid ?? anyV.amountPaid ?? anyV.amount ?? anyV.fee ?? anyV.standPrice ?? anyV.standFee;
-  if (explicit !== undefined && explicit !== null && explicit !== '') {
-    const parsed = typeof explicit === 'number' ? explicit : parseFloat(String(explicit).replace(/[^0-9.-]/g, ''));
-    if (!isNaN(parsed) && parsed > 0) return parsed;
-  }
+  const explicit = extractExplicitVendorFee(vendor);
+  if (explicit !== null) return explicit;
 
-  // Base stand fees for approved exhibitors:
-  // Standard: £1,250 | Premium: £1,850 | Catwalk: £2,500 | Executive: £3,500
+  const anyV = vendor as any;
+  // Base stand fees for approved/paid exhibitors:
+  // Exhibitor Stand (standard): £400 | Designer Catwalk & Stand (premium): £700 | Fashion Runway (catwalk): £350
   if (vendor.status === 'approved' || anyV.paymentStatus === 'paid') {
-    const tier = (vendor.paymentTier || 'standard').toLowerCase();
-    const tierPricing: Record<string, number> = {
-      standard: 1250,
-      premium: 1850,
-      catwalk: 2500,
-      executive: 3500
-    };
-    return tierPricing[tier] || 1250;
+    return getFallbackTierFee(vendor.paymentTier);
   }
 
   return 0;

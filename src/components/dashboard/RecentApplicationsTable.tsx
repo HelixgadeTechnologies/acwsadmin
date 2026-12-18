@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Vendor } from '@/types';
+import { getVendorTierLabel } from '@/lib/vendorTiers';
 import { ArrowRight, Eye, Check, X, MoreVertical, Clock } from 'lucide-react';
 
 export default function RecentApplicationsTable({
@@ -86,9 +87,9 @@ export default function RecentApplicationsTable({
                     <div className="font-bold text-[#1B254B] text-base">{v.businessName}</div>
                     <div className="text-xs text-[#707EAE] mt-0.5">{v.category}</div>
                   </td>
-                  <td className="py-4.5 px-3 capitalize text-[#1B254B]">
-                    <span className="px-3 py-1 rounded-lg bg-[#F4F7FE] border border-[#E0E5F2] font-semibold text-xs tracking-wide">
-                      {v.paymentTier}
+                  <td className="py-4.5 px-3 text-[#1B254B]">
+                    <span className="px-3 py-1 rounded-lg bg-[#F4F7FE] border border-[#E0E5F2] font-semibold text-xs tracking-wide whitespace-nowrap">
+                      {getVendorTierLabel(v.paymentTier)}
                     </span>
                   </td>
                   <td className="py-4.5 px-3">

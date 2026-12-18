@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Vendor, VendorStatus } from '@/types';
+import { getVendorTierLabel } from '@/lib/vendorTiers';
 import VendorStatCards from './VendorStatCards';
 import {
   Search,
@@ -244,9 +245,9 @@ export default function VendorsDirectory({
               className="w-full bg-[#F4F7FE] border border-[#E0E5F2] rounded-xl px-3 py-2 text-xs text-[#1B254B] focus:outline-none focus:border-[#D4AF37]"
             >
               <option value="all">All Stand Tiers</option>
-              <option value="standard">Standard Shell (3m × 3m)</option>
-              <option value="premium">Premium Space (4m × 4m)</option>
-              <option value="catwalk">Catwalk Feature (6m × 4m)</option>
+              <option value="catwalk">Fashion Runway (£350)</option>
+              <option value="standard">Exhibitor Stand (£400)</option>
+              <option value="premium">Designer Catwalk &amp; Stand (£700)</option>
             </select>
           </div>
         </div>
@@ -322,9 +323,9 @@ export default function VendorsDirectory({
                           <span className="truncate max-w-[140px]">{v.baseLocation || 'No data'}</span>
                         </div>
                       </td>
-                      <td className="py-5 px-4 capitalize text-[#1B254B]">
-                        <span className="px-3.5 py-1 rounded-lg bg-[#F4F7FE] border border-[#E0E5F2] font-semibold text-xs tracking-wide">
-                          {v.paymentTier}
+                      <td className="py-5 px-4 text-[#1B254B]">
+                        <span className="px-3.5 py-1 rounded-lg bg-[#F4F7FE] border border-[#E0E5F2] font-semibold text-xs tracking-wide whitespace-nowrap">
+                          {getVendorTierLabel(v.paymentTier)}
                         </span>
                       </td>
                       <td className="py-5 px-4">
